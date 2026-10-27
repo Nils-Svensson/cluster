@@ -21,6 +21,18 @@ spec:
           service:
             type: ClusterIP
 
+        defaultRules:
+          rules:
+            # k3s bundles these into the single server process rather than
+            # exposing them as separately-scrapable components, so these
+            # rules use absent() checks that fire permanently on any k3s
+            # cluster regardless of actual health.
+            kubeControllerManager: false
+            kubeSchedulerAlerting: false
+            kubeSchedulerRecording: false
+            kubeProxy: false
+            kubeEtcd: false
+
         prometheus:
           prometheusSpec:
             serviceMonitorSelectorNilUsesHelmValues: false
