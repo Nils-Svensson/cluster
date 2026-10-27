@@ -39,6 +39,7 @@ spec:
 
           compactor:
             retention_enabled: true
+            delete_request_store: gcs
 
           limits_config:
             retention_period: 168h
