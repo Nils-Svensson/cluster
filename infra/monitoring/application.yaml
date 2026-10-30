@@ -41,6 +41,7 @@ spec:
           alertmanagerSpec:
             secrets:
               - discord-webhook
+              - discord-alert-bridge-webhook
 
           config:
             global:
@@ -88,9 +89,19 @@ spec:
                 # incoming webhook, so firing alerts get an Investigate
                 # button (see ../../../discord-alert-bridge). The old
                 # discord-webhook secret is unused now.
+                #
+                # basic_auth is required, not optional — the bridge's
+                # /alertmanager endpoint rejects anything without it (see
+                # discord-alert-bridge/internal/webhook/webhook.go). Without
+                # this, anyone who can reach that Service on the cluster
+                # network could POST arbitrary fake alerts.
                 webhook_configs:
                   - url: 'http://discord-alert-bridge.agents.svc.cluster.local:8080/alertmanager'
                     send_resolved: true
+                    http_config:
+                      basic_auth:
+                        username: alertmanager
+                        password_file: /etc/alertmanager/secrets/discord-alert-bridge-webhook/webhookSecret
             templates:
               - '/etc/alertmanager/config/*.tmpl'
 
